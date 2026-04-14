@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>11. Sınıf Tarih Bilgi Portalı</title>
+    <style>
+        :root { --p: #2c3e50; --s: #e74c3c; --g: #27ae60; --bg: #f4f7f6; }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; flex-direction: column; align-items: center; padding: 20px; }
+        .container { background: white; max-width: 950px; width: 100%; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.15); padding: 30px; border-top: 10px solid var(--p); }
+        .game-layout { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 30px; margin-top: 20px; }
+        .q-list { height: 500px; overflow-y: auto; border: 1px solid #ddd; border-radius: 12px; padding: 15px; background: #fff; }
+        .q-card { padding: 15px; margin-bottom: 10px; background: #fdfdfd; border: 1px solid #eee; border-left: 6px solid #ccc; cursor: pointer; transition: 0.3s; font-size: 15px; }
+        .q-card:hover { transform: translateX(5px); background: #f8f9fa; }
+        .q-card.active { border-left-color: var(--s); background: #fff5f5; font-weight: bold; }
+        .q-card.done { border-left-color: var(--g); background: #e9f7ef; color: #1e8449; }
+        .play-panel { background: #fafafa; border-radius: 15px; padding: 30px; display: flex; flex-direction: column; align-items: center; border: 2px dashed #3498db; }
+        .grid { display: flex; gap: 5px; margin-bottom: 25px; flex-wrap: wrap; justify-content: center; }
+        .box { width: 32px; height: 32px; border: 2px solid var(--p); display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: bold; border-radius: 6px; background: white; }
+        input { padding: 15px; border: 2px solid #3498db; border-radius: 10px; width: 90%; text-align: center; font-size: 18px; margin-bottom: 15px; outline: none; }
+        button { padding: 15px; background: var(--p); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; width: 95%; font-size: 16px; transition: 0.3s; }
+        button:hover { background: #34495e; transform: scale(1.02); }
+        #msg { margin-top: 15px; font-weight: bold; height: 25px; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1 style="text-align:center; color:var(--p); margin:0;">🏛️ 11. Sınıf Tarih: Dijital Bulmaca</h1>
+    <p style="text-align:center; color:#666;">Cevapları yazarken Türkçe karakter kullanabilirsin.</p>
+    
+    <div class="game-layout">
+        <div class="q-list" id="ql"></div>
+        <div class="play-panel">
+            <h3 id="qt" style="text-align:center; min-height: 60px; color:var(--p);">Başlamak için soldan bir soru seçin</h3>
+            <div class="grid" id="gd"></div>
+            <input type="text" id="in" placeholder="Cevabınızı buraya yazın..." autocomplete="off">
+            <button onclick="val()">CEVABI KONTROL ET</button>
+            <div id="msg"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const quiz = [
+        { q: "Hanedanın en yaşlı ve olgun üyesinin tahta geçmesi sistemi?", a: "EKBER VE ERŞED" },
+        { q: "1648'de imzalanan modern devletler hukukunun temeli?", a: "WESTPHALIA" },
+        { q: "1718-1730 yılları arasındaki Batılılaşma dönemi?", a: "LALE DEVRİ" },
+        { q: "Padişahın yetkilerini ilk kez kısıtlayan belge (1808)?", a: "SENEDİ İTTİFAK" },
+        { q: "Yeniçeri Ocağı'nın kaldırılması olayına ne denir?", a: "VAKAYI HAYRİYE" },
+        { q: "1839'da ilan edilen hukukun üstünlüğü belgesi?", a: "TANZİMAT" },
+        { q: "Osmanlı Devleti'nin ilk anayasası (1876)?", a: "KANUNİ ESASİ" },
+        { q: "1815 Viyana Kongresi sonrası kurulan diplomatik sistem?", a: "METTERNICH" },
+        { q: "Osmanlı dış borçlarını yöneten genel idare?", a: "DUYUNU UMUMİYE" },
+        { q: "Meclisin açıldığı ve halkın yönetime katıldığı dönem?", a: "MEŞRUTİYET" },
+        { q: "Gayrimüslimlere geniş haklar veren 1856 fermanı?", a: "ISLAHAT" },
+        { q: "III. Selim'in kurduğu modern ordunun adı?", a: "NİZAMI CEDİD" },
+        { q: "Rusya'nın Slavları birleştirme politikası?", a: "PANSLAVİZM" },
+        { q: "Sanayi sonrası devletlerin pazar arayışı?", a: "EMPERYALİZM" },
+        { q: "Osmanlı'nın modern üniversitesinin adı?", a: "DARÜLFÜNUN" },
+        { q: "Osmanlı Devleti'nin bastığı ilk kağıt para?", a: "KAİME" },
+        { q: "Rusya'ya ilk kez savaş tazminatı ödenen antlaşma?", a: "KÜÇÜK KAYNARCA" },
+        { q: "Osmanlı'nın Avrupa devleti sayıldığı antlaşma?", a: "PARİS" },
+        { q: "18. yy'da imzalanan son kazançlı antlaşma?", a: "BELGRAD" },
+        { q: "Anadolu'daki ilk demiryolu hattı (İzmir-Aydın)?", a: "DEMİRYOLU" }
+    ];
+
+    let active = -1;
+
+    // Harf Temizleme Motoru (S-Ş, I-İ çakışmasını bitirir)
+    function clean(s) {
+        if(!s) return "";
+        return s.toString().toUpperCase()
+            .replace(/İ/g, 'I').replace(/Ş/g, 'S').replace(/Ğ/g, 'G')
+            .replace(/Ü/g, 'U').replace(/Ö/g, 'O').replace(/Ç/g, 'C')
+            .replace(/\s/g, '') // Boşlukları sil
+            .replace(/[^A-Z]/g, ''); // Sadece harf bırak
+    }
+
+    function init() {
+        const list = document.getElementById('ql');
+        quiz.forEach((obj, i) => {
+            const d = document.createElement('div');
+            d.className = 'q-card';
+            d.id = 'qc-'+i;
+            d.innerText = (i+1) + ". " + obj.q;
+            d.onclick = () => {
+                active = i;
+                document.getElementById('qt').innerText = obj.q;
+                document.getElementById('in').value = "";
+                document.getElementById('msg').innerText = "";
+                const gd = document.getElementById('gd');
+                gd.innerHTML = "";
+                // Kutucukları oluştururken sadece harfleri (boşluksuz) gösterelim
+                const cAns = clean(obj.a);
+                for(let l of cAns) {
+                    const b = document.createElement('div');
+                    b.className = 'box';
+                    gd.appendChild(b);
+                }
+                document.querySelectorAll('.q-card').forEach(c => c.classList.remove('active'));
+                d.classList.add('active');
+            };
+            list.appendChild(d);
+        });
+    }
+
+    function val() {
+        if(active === -1) return;
+        const u = clean(document.getElementById('in').value);
+        const c = clean(quiz[active].a);
+
+        if(u === c) {
+            const boxes = document.querySelectorAll('.box');
+            const targetLetters = clean(quiz[active].a);
+            for(let j=0; j<boxes.length; j++) {
+                boxes[j].innerText = targetLetters[j];
+                boxes[j].style.background = "#27ae60";
+                boxes[j].style.color = "white";
+                boxes[j].style.borderColor = "#27ae60";
+            }
+            document.getElementById('msg').innerText = "HARİKA! DOĞRU CEVAP 🎉";
+            document.getElementById('msg').style.color = "#27ae60";
+            document.getElementById('qc-'+active).classList.add('done');
+        } else {
+            document.getElementById('msg').innerText = "YANLIŞ, TEKRAR DENEYİN! ❌";
+            document.getElementById('msg').style.color = "#e74c3c";
+        }
+    }
+
+    init();
+    document.getElementById('in').addEventListener("keypress", (e) => { if(e.key === "Enter") val(); });
+</script>
+</body>
+  </html>
+  
